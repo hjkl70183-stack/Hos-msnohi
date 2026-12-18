@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMAN AI Settings</title>
+
+<style>
+*{box-sizing:border-box;font-family:system-ui}
+body{
+margin:0;
+background:#050814;
+color:white;
+display:grid;
+place-items:center;
+min-height:100vh;
+padding:15px
+}
+.card{
+width:100%;
+max-width:450px;
+padding:25px;
+border-radius:20px;
+background:#0d1630;
+border:1px solid #00d4ff;
+display:flex;
+flex-direction:column;
+gap:15px
+}
+input{
+padding:13px;
+border-radius:10px;
+border:1px solid #345;
+background:#142247;
+color:white;
+direction:ltr
+}
+button{
+padding:13px;
+border:0;
+border-radius:10px;
+background:#00d4ff;
+font-weight:bold
+}
+#msg{color:#86efac}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<h2>تنظیمات اتصال IMAN AI</h2>
+
+<label>آدرس سرور</label>
+<input id="url" placeholder="https://your-server.com">
+
+<label>مدل هوش مصنوعی</label>
+<input id="model" value="gemini-4-hydrogen">
+
+<button onclick="save()">ذخیره و تست اتصال</button>
+
+<div id="msg"></div>
+
+</div>
+
+<script>
+
+const KEY="iman_settings";
+
+const saved=JSON.parse(
+localStorage.getItem(KEY)||"{}"
+);
+
+url.value=saved.proxyUrl||"http://localhost:8080";
+model.value=saved.model||"gemini-4-hydrogen";
+
+async function save(){
+
+const cfg={
+proxyUrl:url.value.trim().replace(/\/+$/,""),
+model:model.value.trim()
+};
+
+if(!cfg.proxyUrl){
+msg.textContent="آدرس سرور را وارد کنید.";
+return;
+}
+
+localStorage.setItem(KEY,JSON.stringify(cfg));
+
+msg.textContent="در حال بررسی اتصال...";
+
+try{
+
+const r=await fetch(cfg.proxyUrl+"/health");
+const d=await r.json();
+
+if(!r.ok||!d.ok)throw Error("سرور پاسخ نامعتبر داد");
+
+msg.textContent=
+"اتصال موفق! مدل: "+d.model;
+
+}catch(e){
+
+msg.textContent="خطا در اتصال: "+e.message;
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
